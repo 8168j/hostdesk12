@@ -1,0 +1,29 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ورود به HostDesk</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <main class="login-container">
+        <div class="logo">HostDesk</div>
+        <h1>ورود مدیر</h1>
+        <p>برای ورود به پنل، رمز عبور را وارد کنید.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="notice">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+            <input type="password" name="password"
+                   placeholder="رمز عبور مدیر" required>
+            <button type="submit">ورود به پنل</button>
+        </form>
+    </main>
+</body>
+</html>
