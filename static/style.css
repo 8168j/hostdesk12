@@ -1,0 +1,136 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Tahoma, Arial, sans-serif;
+    background: #0b1120;
+    color: #e5e7eb;
+    direction: rtl;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 7%;
+    background: #111827;
+    border-bottom: 1px solid #263449;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #60a5fa;
+}
+
+.container {
+    width: 90%;
+    max-width: 1000px;
+    margin: 35px auto;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+h1, h2, h3 {
+    color: #f9fafb;
+}
+
+p {
+    color: #aab7ca;
+    line-height: 1.8;
+}
+
+.panel, .login-container {
+    background: #151f31;
+    border: 1px solid #263449;
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 22px;
+}
+
+.login-container {
+    width: 90%;
+    max-width: 420px;
+    margin: 100px auto;
+    text-align: center;
+}
+
+label {
+    display: block;
+    margin: 16px 0 8px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 9px;
+    border: 1px solid #34445e;
+    background: #0b1120;
+    color: white;
+    margin-bottom: 12px;
+}
+
+button {
+    border: 0;
+    border-radius: 9px;
+    padding: 13px 22px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+.logout {
+    color: #93c5fd;
+    text-decoration: none;
+}
+
+.notice {
+    padding: 13px;
+    margin: 15px 0;
+    background: #1e3a5f;
+    border-radius: 9px;
+}
+
+.or, .empty {
+    text-align: center;
+    margin: 20px 0;
+    color: #9ca3af;
+}
+
+.project {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 0;
+    border-bottom: 1px solid #34445e;
+}
+
+.project small {
+    color: #93c5fd;
+    overflow-wrap: anywhere;
+}
+
+.danger {
+    background: #dc2626;
+}
+
+@media (max-width: 600px) {
+    .project {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .container {
+        width: 94%;
+    }
+}
