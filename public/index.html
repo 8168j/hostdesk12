@@ -1,43 +1,131 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HostDesk | مدیریت هاست</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: #101827;
-      color: #f1f5f9;
-      font-family: Tahoma, sans-serif;
-      padding: 30px 16px;
-    }
-    main {
-      max-width: 700px;
-      margin: 50px auto;
-      background: #1e293b;
-      padding: 28px;
-      border-radius: 18px;
-      text-align: center;
-    }
-    h1 { color: #60a5fa; }
-    p { line-height: 2; }
-    .status {
-      display: inline-block;
-      background: #14532d;
-      color: #bbf7d0;
-      padding: 10px 18px;
-      border-radius: 10px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HostDesk | مدیریت پروژه‌ها</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f172a;color:#f8fafc;font-family:tahoma;padding:20px}
+main{max-width:850px;margin:35px auto;background:#1e293b;padding:25px;border-radius:18px}
+h1{color:#60a5fa}
+input{width:100%;padding:14px;margin:8px 0;background:#334155;color:white;border:1px solid #475569;border-radius:9px}
+button{padding:13px 20px;background:#2563eb;color:white;border:0;border-radius:9px;cursor:pointer;margin:5px}
+.card{background:#334155;padding:15px;margin:12px 0;border-radius:10px}
+small{color:#94a3b8}
+#error{color:#fca5a5}
+</style>
 </head>
 <body>
-  <main>
-    <h1>HostDesk</h1>
-    <p>پنل مدیریت پروژه‌ها و هاستینگ شخصی</p>
-    <div class="status">سرویس آماده است</div>
-    <p>نسخه اولیه پنل در حال راه‌اندازی است.</p>
-  </main>
+<main>
+<h1>HostDesk</h1>
+<p>پنل مدیریت پروژه‌ها و هاستینگ</p>
+
+<section id="login">
+<h3>ورود مدیر</h3>
+<input id="password" type="password" placeholder="رمز عبور مدیر">
+<button onclick="login()">ورود به پنل</button>
+<p id="error"></p>
+</section>
+
+<section id="panel" hidden>
+<h2>مدیریت پروژه‌ها</h2>
+<h3>افزودن پروژه از GitHub</h3>
+<input id="name" placeholder="نام پروژه">
+<input id="url" placeholder="لینک مخزن GitHub">
+<button onclick="addProject()">ثبت پروژه</button>
+<hr>
+<h3>پروژه‌های ثبت‌شده</h3>
+<div id="projects">در حال بارگذاری...</div>
+<button onclick="logout()">خروج</button>
+</section>
+</main>
+
+<script>
+let token="";
+
+async function request(path,method="GET",body=null){
+ const response=await fetch(path,{
+  method,
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+token
+  },
+  body:body?JSON.stringify(body):null
+ });
+ const data=await response.json();
+ if(!response.ok) throw new Error(data.error||"خطا در ارتباط");
+ return data;
+}
+
+async function login(){
+ const password=document.getElementById("password").value;
+ try{
+  const response=await fetch("/api/login",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({password})
+  });
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||"رمز اشتباه است");
+  token=data.token;
+  document.getElementById("login").hidden=true;
+  document.getElementById("panel").hidden=false;
+  await loadProjects();
+ }catch(error){
+  document.getElementById("error").textContent=error.message;
+ }
+}
+
+async function loadProjects(){
+ try{
+  const data=await request("/api/projects");
+  const box=document.getElementById("projects");
+  box.replaceChildren();
+
+  if(!data.projects.length){
+   box.textContent="هنوز پروژه‌ای ثبت نشده است.";
+   return;
+  }
+
+  for(const project of data.projects){
+   const item=document.createElement("div");
+   item.className="card";
+   const title=document.createElement("strong");
+   title.textContent=project.name;
+   const status=document.createElement("p");
+   status.textContent="وضعیت: "+project.status;
+   const link=document.createElement("small");
+   link.textContent=project.source_url||"";
+   item.append(title,status,link);
+   box.appendChild(item);
+  }
+ }catch(error){
+  document.getElementById("projects").textContent=error.message;
+ }
+}
+
+async function addProject(){
+ const name=document.getElementById("name").value.trim();
+ const url=document.getElementById("url").value.trim();
+
+ try{
+  await request("/api/projects","POST",{name,url});
+  document.getElementById("name").value="";
+  document.getElementById("url").value="";
+  await loadProjects();
+ }catch(error){
+  alert(error.message);
+ }
+}
+
+function logout(){
+ token="";
+ document.getElementById("panel").hidden=true;
+ document.getElementById("login").hidden=false;
+ document.getElementById("password").value="";
+}
+</script>
 </body>
 </html>
